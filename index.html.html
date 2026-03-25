@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Finances 4.0 · Dashboard Empresarial</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0b1d35;--navy2:#112447;--blue:#1a3a6e;
+  --accent:#2563eb;--cyan:#06b6d4;--gold:#f59e0b;
+  --green:#10b981;--red:#ef4444;
+  --g1:#f1f5f9;--g2:#e2e8f0;--g3:#94a3b8;
+  --text:#1e293b;--white:#fff;
+}
+body{font-family:'DM Sans',sans-serif;background:#eef2f7;color:var(--text);min-height:100vh}
+.hdr{background:linear-gradient(135deg,var(--navy),var(--blue));padding:32px 40px;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 85% 0,rgba(6,182,212,.15),transparent 60%)}
+.hdr-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.logo{font-family:'Syne',sans-serif;font-size:1rem;font-weight:800;color:#fff;letter-spacing:2px}
+.logo span{color:var(--cyan)}
+.badge{background:rgba(6,182,212,.15);border:1px solid rgba(6,182,212,.4);color:var(--cyan);font-size:.68rem;font-weight:600;letter-spacing:2px;padding:4px 12px;border-radius:20px}
+.hdr h1{position:relative;z-index:1;font-family:'Syne',sans-serif;font-size:clamp(1.4rem,4vw,2.2rem);font-weight:800;color:#fff;line-height:1.1}
+.hdr h1 em{color:var(--cyan);font-style:normal}
+.hdr p{position:relative;z-index:1;margin-top:6px;color:rgba(255,255,255,.5);font-size:.85rem}
+.tabs{background:var(--navy2);display:flex;overflow-x:auto;padding:0 40px;gap:2px;border-bottom:2px solid rgba(255,255,255,.07)}
+.tab{display:flex;align-items:center;gap:7px;padding:13px 18px;background:none;border:none;border-bottom:3px solid transparent;margin-bottom:-2px;color:rgba(255,255,255,.4);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;white-space:nowrap;transition:color .2s,border-color .2s}
+.tab:hover{color:rgba(255,255,255,.75)}
+.tab.on{color:var(--cyan);border-bottom-color:var(--cyan)}
+.panels{padding:36px 40px;max-width:1080px;margin:0 auto}
+.panel{display:none}
+.panel.on{display:block;animation:up .3s ease}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{background:#fff;border-radius:14px;box-shadow:0 2px 20px rgba(11,29,53,.08);overflow:hidden}
+.card-hdr{background:linear-gradient(90deg,var(--navy),var(--blue));padding:22px 30px;display:flex;align-items:center;gap:14px}
+.cicon{width:44px;height:44px;border-radius:10px;background:rgba(6,182,212,.2);border:1px solid rgba(6,182,212,.4);display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.card-hdr h2{font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;color:#fff}
+.card-hdr p{font-size:.78rem;color:rgba(255,255,255,.45);margin-top:2px}
+.card-body{padding:28px 30px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:18px;margin-bottom:24px}
+.fg label{display:block;font-size:.7rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--g3);margin-bottom:7px}
+.fg input,.fg select{width:100%;padding:11px 14px;background:var(--g1);border:2px solid var(--g2);border-radius:9px;font-family:'DM Mono',monospace;font-size:.92rem;color:var(--text);outline:none;transition:border-color .2s,box-shadow .2s}
+.fg input:focus,.fg select:focus{border-color:var(--accent);background:#fff;box-shadow:0 0 0 4px rgba(37,99,235,.08)}
+.cbtn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--accent),#1d4ed8);color:#fff;border:none;border-radius:9px;padding:13px 28px;font-family:'Syne',sans-serif;font-size:.88rem;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(37,99,235,.3);transition:transform .15s,box-shadow .15s}
+.cbtn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(37,99,235,.4)}
+.formula{background:var(--g1);border:1px solid var(--g2);border-left:3px solid var(--accent);border-radius:7px;padding:12px 16px;font-family:'DM Mono',monospace;font-size:.76rem;color:var(--g3);margin-bottom:22px}
+.formula strong{color:var(--accent)}
+.res{display:none;margin-top:24px;background:linear-gradient(135deg,var(--navy),var(--navy2));border-radius:12px;padding:26px}
+.res.on{display:block;animation:up .4s ease}
+.rtitle{font-family:'Syne',sans-serif;font-size:.68rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--cyan);margin-bottom:18px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.ri{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:9px;padding:14px 18px;text-align:center}
+.ri.hl{background:rgba(6,182,212,.12);border-color:rgba(6,182,212,.35)}
+.ri.pos{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.35)}
+.ri.neg{background:rgba(239,68,68,.1);border-color:rgba(239,68,68,.3)}
+.rl{font-size:.68rem;color:rgba(255,255,255,.4);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}
+.rv{font-family:'DM Mono',monospace;font-size:1.35rem;color:#fff}
+.ri.hl .rv{color:var(--cyan);font-size:1.65rem}
+.ri.pos .rv{color:var(--green)}
+.ri.neg .rv{color:#f87171}
+.rtable{width:100%;border-collapse:collapse;margin-top:14px}
+.rtable th{background:rgba(255,255,255,.08);color:rgba(255,255,255,.5);font-size:.68rem;letter-spacing:1px;text-transform:uppercase;padding:9px 12px;text-align:left}
+.rtable td{padding:9px 12px;font-size:.82rem;color:rgba(255,255,255,.7);border-bottom:1px solid rgba(255,255,255,.06);font-family:'DM Mono',monospace}
+.rtable tr:hover td{background:rgba(255,255,255,.04)}
+.rtable .trow td{color:var(--cyan);border-top:1px solid rgba(6,182,212,.3);background:rgba(6,182,212,.06)}
+.crono-disp{font-family:'DM Mono',monospace;font-size:2.8rem;font-weight:500;color:var(--cyan);text-align:center;background:rgba(6,182,212,.06);border:1px solid rgba(6,182,212,.2);border-radius:10px;padding:20px;margin:18px 0;letter-spacing:4px}
+.crono-cost{font-family:'DM Mono',monospace;font-size:1.8rem;color:#fff;text-align:center;margin-bottom:6px}
+.crono-cost span{color:var(--gold)}
+.crono-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:16px}
+.cbtn2{padding:11px 24px;border-radius:9px;border:none;font-family:'Syne',sans-serif;font-size:.85rem;font-weight:700;cursor:pointer;transition:transform .15s}
+.cbtn2:hover{transform:translateY(-2px)}
+.cbtn2.go{background:var(--green);color:#fff}
+.cbtn2.stop{background:var(--red);color:#fff}
+.cbtn2.rst{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.alert-txt{font-size:.76rem;text-align:center;min-height:18px;margin-bottom:12px}
+.pbar-wrap{margin-top:14px;padding:14px;background:rgba(255,255,255,.04);border-radius:8px}
+.pbar-labels{display:flex;justify-content:space-between;font-size:.7rem;color:rgba(255,255,255,.35);margin-top:4px}
+.pbar{height:8px;background:rgba(255,255,255,.1);border-radius:4px;overflow:hidden;margin-top:6px}
+.pbar-fill{height:100%;border-radius:4px;transition:width .6s ease;background:linear-gradient(90deg,#ef4444,#f59e0b)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:var(--gold);font-size:.73rem;padding:5px 12px;border-radius:20px;margin-top:12px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">Nexus<span>·</span>Finances</div>
+    <div class="badge">Dashboard 4.0</div>
+  </div>
+  <h1>Eines d'<em>Autogestió</em> Empresarial</h1>
+  <p>5 calculadores financeres interactives &middot; SA9 Finances 4.0</p>
+</div>
+
+<div class="tabs" id="tabs">
+  <button class="tab on" data-panel="iva">🧾 Calculadora IVA</button>
+  <button class="tab" data-panel="prestec">🏦 Simulador Préstec</button>
+  <button class="tab" data-panel="nomina">💼 Sou Net</button>
+  <button class="tab" data-panel="pmort">📊 Punt Mort</button>
+  <button class="tab" data-panel="reunio">⏱️ Cost Reunió</button>
+</div>
+
+<div class="panels">
+
+  <!-- 1 IVA -->
+  <div class="panel on" id="p-iva">
+    <div class="card">
+      <div class="card-hdr">
+        <div class="cicon">🧾</div>
+        <div><h2>Calculadora d'IVA</h2><p>Base imposable + tipus d'IVA = Total factura</p></div>
+      </div>
+      <div class="card-body">
+        <div class="formula"><strong>Fórmula:</strong> Quota IVA = Base &times; Tipus &nbsp;|&nbsp; Total = Base Neta + Quota IVA</div>
+        <div class="fgrid">
+          <div class="fg"><label>Base Imposable (€)</label><input type="number" id="iva-base" placeholder="1000.00" min="0" step="0.01"></div>
+          <div class="fg"><label>Tipus d'IVA</label>
+            <select id="iva-tipus">
+              <option value="21">21% — General</option>
+              <option value="10">10% — Reduït</option>
+              <option value="4">4% — Súper reduït</option>
+              <option value="0">0% — Exempt</option>
+            </select>
+          </div>
+          <div class="fg"><label>Descompte (%)</label><input type="number" id="iva-desc" placeholder="0" min="0" max="100" step="0.1" value="0"></div>
+        </div>
+        <button class="cbtn" id="btn-iva">&#9654; Calcular</button>
+        <div class="res" id="res-iva">
+          <div class="rtitle">&#9658; Resultat de la factura</div>
+          <div class="rgrid">
+            <div class="ri"><div class="rl">Base imposable</div><div class="rv" id="o-iva-base">—</div></div>
+            <div class="ri neg"><div class="rl">Descompte</div><div class="rv" id="o-iva-desc">—</div></div>
+            <div class="ri"><div class="rl">Base neta</div><div class="rv" id="o-iva-neta">—</div></div>
+            <div class="ri"><div class="rl">Quota IVA</div><div class="rv" id="o-iva-quota">—</div></div>
+            <div class="ri hl"><div class="rl">TOTAL FACTURA</div><div class="rv" id="o-iva-total">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 PRESTEC -->
+  <div class="panel" id="p-prestec">
+    <div class="card">
+      <div class="card-hdr">
+        <div class="cicon">🏦</div>
+        <div><h2>Simulador de Préstec — Mètode Francès</h2><p>Quota mensual constant i quadre d'amortització</p></div>
+      </div>
+      <div class="card-body">
+        <div class="formula"><strong>Fórmula:</strong> Quota = C &times; [i(1+i)&sup;n] / [(1+i)&sup;n&minus;1] &nbsp;|&nbsp; C=capital, i=interès mensual, n=mesos</div>
+        <div class="fgrid">
+          <div class="fg"><label>Capital (€)</label><input type="number" id="pr-capital" placeholder="10000" min="0"></div>
+          <div class="fg"><label>Interès anual TIN (%)</label><input type="number" id="pr-int" placeholder="5.5" min="0" step="0.01"></div>
+          <div class="fg"><label>Termini (mesos)</label><input type="number" id="pr-mesos" placeholder="36" min="1" max="360"></div>
+        </div>
+        <button class="cbtn" id="btn-pr">&#9654; Simular préstec</button>
+        <div class="res" id="res-pr">
+          <div class="rtitle">&#9658; Resum del préstec</div>
+          <div class="rgrid">
+            <div class="ri hl"><div class="rl">Quota mensual</div><div class="rv" id="o-pr-quota">—</div></div>
+            <div class="ri"><div class="rl">Total pagat</div><div class="rv" id="o-pr-total">—</div></div>
+            <div class="ri neg"><div class="rl">Total interessos</div><div class="rv" id="o-pr-int">—</div></div>
+            <div class="ri"><div class="rl">Cost real</div><div class="rv" id="o-pr-cost">—</div></div>
+          </div>
+          <div style="margin-top:22px">
+            <div class="rtitle">&#9658; Quadre d'amortització (primeres 12 quotes)</div>
+            <div style="overflow-x:auto">
+              <table class="rtable">
+                <thead><tr><th>Mes</th><th>Quota</th><th>Interessos</th><th>Amortitzat</th><th>Pendent</th></tr></thead>
+                <tbody id="pr-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 NOMINA -->
+  <div class="panel" id="p-nomina">
+    <div class="card">
+      <div class="card-hdr">
+        <div class="cicon">💼</div>
+        <div><h2>Calculadora de Sou Net</h2><p>De salari brut a net estimat — IRPF + Seguretat Social</p></div>
+      </div>
+      <div class="card-body">
+        <div class="formula"><strong>Fórmula:</strong> Net = Brut &minus; Retenció IRPF &minus; SS treballador (6,35% + 1,55% atur + 0,1% formació)</div>
+        <div class="fgrid">
+          <div class="fg"><label>Salari Brut Anual (€)</label><input type="number" id="nom-brut" placeholder="28000" min="0"></div>
+          <div class="fg"><label>Situació familiar</label>
+            <select id="nom-fills">
+              <option value="0">Sense fills / Solter</option>
+              <option value="1">1 fill</option>
+              <option value="2">2 fills</option>
+              <option value="3">3 o més fills</option>
+            </select>
+          </div>
+          <div class="fg"><label>Discapacitat (≥33%)</label>
+            <select id="nom-discap"><option value="0">No</option><option value="1">Sí</option></select>
+          </div>
+        </div>
+        <button class="cbtn" id="btn-nom">&#9654; Calcular nòmina</button>
+        <div class="res" id="res-nom">
+          <div class="rtitle">&#9658; Desglossament mensual</div>
+          <div class="rgrid">
+            <div class="ri"><div class="rl">Brut mensual</div><div class="rv" id="o-nom-brut">—</div></div>
+            <div class="ri neg"><div class="rl">Retenció IRPF</div><div class="rv" id="o-nom-irpf">—</div></div>
+            <div class="ri neg"><div class="rl">Cotit. SS</div><div class="rv" id="o-nom-ss">—</div></div>
+            <div class="ri hl"><div class="rl">SOU NET mensual</div><div class="rv" id="o-nom-net">—</div></div>
+            <div class="ri pos"><div class="rl">Sou NET anual</div><div class="rv" id="o-nom-anual">—</div></div>
+            <div class="ri"><div class="rl">% retenció total</div><div class="rv" id="o-nom-pct">—</div></div>
+          </div>
+          <div class="pbar-wrap">
+            <div style="font-size:.7rem;color:rgba(255,255,255,.5)">Deduccions vs Sou net</div>
+            <div class="pbar"><div class="pbar-fill" id="nom-bar" style="width:0%"></div></div>
+            <div class="pbar-labels"><span>Deduccions</span><span>Sou net</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 PUNT MORT -->
+  <div class="panel" id="p-pmort">
+    <div class="card">
+      <div class="card-hdr">
+        <div class="cicon">📊</div>
+        <div><h2>Llindar de Rendibilitat — Punt Mort</h2><p>Unitats mínimes per cobrir costos fixos i variables</p></div>
+      </div>
+      <div class="card-body">
+        <div class="formula"><strong>Fórmula:</strong> Punt Mort = CF / (Preu &minus; CVU) &nbsp;|&nbsp; Marge Contribució = Preu &minus; Cost Variable Unitari</div>
+        <div class="fgrid">
+          <div class="fg"><label>Costos Fixos mensuals (€)</label><input type="number" id="pm-cf" placeholder="5000" min="0"></div>
+          <div class="fg"><label>Preu de venda unitari (€)</label><input type="number" id="pm-pv" placeholder="50" min="0" step="0.01"></div>
+          <div class="fg"><label>Cost variable unitari (€)</label><input type="number" id="pm-cv" placeholder="20" min="0" step="0.01"></div>
+          <div class="fg"><label>Unitats venudes (actual)</label><input type="number" id="pm-uv" placeholder="200" min="0" value="0"></div>
+        </div>
+        <button class="cbtn" id="btn-pm">&#9654; Calcular punt mort</button>
+        <div class="res" id="res-pm">
+          <div class="rtitle">&#9658; Anàlisi de rendibilitat</div>
+          <div class="rgrid">
+            <div class="ri"><div class="rl">Marge Contribució</div><div class="rv" id="o-pm-mc">—</div></div>
+            <div class="ri hl"><div class="rl">Punt Mort (unitats)</div><div class="rv" id="o-pm-pu">—</div></div>
+            <div class="ri hl"><div class="rl">Punt Mort (€ vendes)</div><div class="rv" id="o-pm-pe">—</div></div>
+            <div class="ri" id="pm-sit-card"><div class="rl">Situació actual</div><div class="rv" id="o-pm-sit">—</div></div>
+            <div class="ri" id="pm-ben-card"><div class="rl">Benefici / Pèrdua</div><div class="rv" id="o-pm-ben">—</div></div>
+            <div class="ri"><div class="rl">Marge de seguretat</div><div class="rv" id="o-pm-ms">—</div></div>
+          </div>
+          <div id="pm-chip"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5 REUNIO -->
+  <div class="panel" id="p-reunio">
+    <div class="card">
+      <div class="card-hdr">
+        <div class="cicon">⏱️</div>
+        <div><h2>Cronòmetre de Cost de Reunions</h2><p>Cost real de la reunió en temps real</p></div>
+      </div>
+      <div class="card-body">
+        <div class="formula"><strong>Fórmula:</strong> Cost/seg = (Persones &times; Salari anual) / (1800 h &times; 3600 s)</div>
+        <div class="fgrid">
+          <div class="fg"><label>Nombre de persones</label><input type="number" id="cr-p" placeholder="5" min="1" max="50" value="5"></div>
+          <div class="fg"><label>Salari brut anual mitjà (€)</label><input type="number" id="cr-s" placeholder="30000" min="0" value="30000"></div>
+          <div class="fg"><label>Objectiu reunió (minuts)</label><input type="number" id="cr-obj" placeholder="60" min="1" value="60"></div>
+        </div>
+        <div class="res on" style="display:block">
+          <div class="rtitle">&#9658; Cronòmetre actiu</div>
+          <div class="crono-disp" id="crono-disp">00:00:00</div>
+          <div class="crono-cost">Cost acumulat: <span id="crono-cost">0,00 €</span></div>
+          <div class="alert-txt" id="crono-alert"></div>
+          <div class="crono-btns">
+            <button class="cbtn2 go" id="crono-go">&#9654; Iniciar</button>
+            <button class="cbtn2 stop" id="crono-stop">&#9646;&#9646; Pausa</button>
+            <button class="cbtn2 rst" id="crono-rst">&#8635; Reiniciar</button>
+          </div>
+          <div class="rgrid">
+            <div class="ri"><div class="rl">Cost / minut</div><div class="rv" id="crono-permin">—</div></div>
+            <div class="ri"><div class="rl">Cost objectiu total</div><div class="rv" id="crono-objcost">—</div></div>
+            <div class="ri hl"><div class="rl">Cost/hora/persona</div><div class="rv" id="crono-perhora">—</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// TABS
+document.getElementById('tabs').addEventListener('click', function(e) {
+  var btn = e.target.closest('.tab');
+  if (!btn) return;
+  var id = btn.getAttribute('data-panel');
+  document.querySelectorAll('.tab').forEach(function(t){ t.classList.remove('on'); });
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('on'); });
+  btn.classList.add('on');
+  document.getElementById('p-' + id).classList.add('on');
+});
+
+// FORMAT
+function fmt(n) {
+  if (isNaN(n)) return '—';
+  var s = Math.abs(n).toFixed(2).split('.');
+  s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (n < 0 ? '-' : '') + s[0] + ',' + s[1] + ' €';
+}
+function fmtPct(n) { return isNaN(n) ? '—' : n.toFixed(2).replace('.',',') + '%'; }
+function pad(n) { return String(n).padStart(2,'0'); }
+function getVal(id) { return parseFloat(document.getElementById(id).value); }
+function setTxt(id, v) { document.getElementById(id).textContent = v; }
+
+// 1. IVA
+document.getElementById('btn-iva').addEventListener('click', function() {
+  var base = getVal('iva-base');
+  var tipus = getVal('iva-tipus');
+  var desc = getVal('iva-desc') || 0;
+  if (isNaN(base) || base < 0) { alert('Introdueix una base imposable valida.'); return; }
+  var descEur = base * desc / 100;
+  var neta = base - descEur;
+  var quota = neta * tipus / 100;
+  var total = neta + quota;
+  setTxt('o-iva-base', fmt(base));
+  setTxt('o-iva-desc', desc > 0 ? '-' + fmt(descEur) : fmt(0));
+  setTxt('o-iva-neta', fmt(neta));
+  setTxt('o-iva-quota', fmt(quota));
+  setTxt('o-iva-total', fmt(total));
+  document.getElementById('res-iva').classList.add('on');
+});
+
+// 2. PRESTEC
+document.getElementById('btn-pr').addEventListener('click', function() {
+  var C = getVal('pr-capital');
+  var r = getVal('pr-int');
+  var n = parseInt(document.getElementById('pr-mesos').value);
+  if (!C || C <= 0) { alert('Introdueix un capital valid.'); return; }
+  if (isNaN(r) || r < 0) { alert('Introdueix un interes valid.'); return; }
+  if (!n || n <= 0) { alert('Introdueix un termini valid.'); return; }
+  var i = r / 100 / 12;
+  var quota = i === 0 ? C / n : C * (i * Math.pow(1+i,n)) / (Math.pow(1+i,n) - 1);
+  var total = quota * n;
+  var ints = total - C;
+  setTxt('o-pr-quota', fmt(quota));
+  setTxt('o-pr-total', fmt(total));
+  setTxt('o-pr-int', fmt(ints));
+  setTxt('o-pr-cost', fmtPct(ints / C * 100));
+  var pendent = C;
+  var tbody = document.getElementById('pr-tbody');
+  tbody.innerHTML = '';
+  var limit = Math.min(n, 12);
+  for (var m = 1; m <= limit; m++) {
+    var intM = pendent * i;
+    var amort = quota - intM;
+    pendent -= amort;
+    if (pendent < 0.005) pendent = 0;
+    var tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + m + '</td><td>' + fmt(quota) + '</td><td>' + fmt(intM) + '</td><td>' + fmt(amort) + '</td><td>' + fmt(pendent) + '</td>';
+    tbody.appendChild(tr);
+  }
+  if (n > 12) {
+    var tr2 = document.createElement('tr');
+    tr2.className = 'trow';
+    tr2.innerHTML = '<td colspan="5">... i ' + (n - 12) + ' quotes mes fins al mes ' + n + '</td>';
+    tbody.appendChild(tr2);
+  }
+  document.getElementById('res-pr').classList.add('on');
+});
+
+// 3. NOMINA
+document.getElementById('btn-nom').addEventListener('click', function() {
+  var brut = getVal('nom-brut');
+  var fills = parseInt(document.getElementById('nom-fills').value);
+  var discap = parseInt(document.getElementById('nom-discap').value);
+  if (!brut || brut <= 0) { alert('Introdueix un salari brut valid.'); return; }
+  var irpf;
+  if      (brut <= 12450)  irpf = 0.19;
+  else if (brut <= 20200)  irpf = 0.24;
+  else if (brut <= 35200)  irpf = 0.30;
+  else if (brut <= 60000)  irpf = 0.37;
+  else if (brut <= 300000) irpf = 0.45;
+  else                     irpf = 0.47;
+  irpf = Math.max(0.02, irpf - fills * 0.005 - (discap ? 0.04 : 0));
+  var SS = 0.0635 + 0.0155 + 0.001;
+  var mensual = brut / 12;
+  var retIRPF = mensual * irpf;
+  var cotSS   = mensual * SS;
+  var net     = mensual - retIRPF - cotSS;
+  var netAnual= net * 12;
+  var pctTot  = (retIRPF + cotSS) / mensual * 100;
+  setTxt('o-nom-brut',  fmt(mensual));
+  setTxt('o-nom-irpf',  '-' + fmt(retIRPF) + ' (' + fmtPct(irpf*100) + ')');
+  setTxt('o-nom-ss',    '-' + fmt(cotSS)   + ' (' + fmtPct(SS*100)   + ')');
+  setTxt('o-nom-net',   fmt(net));
+  setTxt('o-nom-anual', fmt(netAnual));
+  setTxt('o-nom-pct',   fmtPct(pctTot));
+  document.getElementById('nom-bar').style.width = Math.min(pctTot, 100) + '%';
+  document.getElementById('res-nom').classList.add('on');
+});
+
+// 4. PUNT MORT
+document.getElementById('btn-pm').addEventListener('click', function() {
+  var cf = getVal('pm-cf');
+  var pv = getVal('pm-pv');
+  var cv = getVal('pm-cv');
+  var uv = getVal('pm-uv') || 0;
+  if (isNaN(cf) || cf < 0) { alert('Introdueix els costos fixos.'); return; }
+  if (!pv || pv <= 0)      { alert('Introdueix el preu de venda.'); return; }
+  if (isNaN(cv) || cv < 0) { alert('Introdueix el cost variable.'); return; }
+  if (pv <= cv) { alert('El preu de venda ha de ser superior al cost variable unitari!'); return; }
+  var mc    = pv - cv;
+  var pmU   = cf / mc;
+  var pmE   = pmU * pv;
+  var benef = mc * uv - cf;
+  var ms    = uv > 0 ? (uv - pmU) / uv * 100 : 0;
+  setTxt('o-pm-mc', fmt(mc));
+  setTxt('o-pm-pu', Math.ceil(pmU) + ' u.');
+  setTxt('o-pm-pe', fmt(pmE));
+  setTxt('o-pm-ms', fmtPct(ms));
+  var sitCard = document.getElementById('pm-sit-card');
+  var benCard = document.getElementById('pm-ben-card');
+  if (uv >= Math.ceil(pmU)) {
+    setTxt('o-pm-sit', 'Zona benefici');
+    setTxt('o-pm-ben', fmt(benef));
+    sitCard.className = 'ri pos'; benCard.className = 'ri pos';
+  } else {
+    setTxt('o-pm-sit', 'Zona perdua');
+    setTxt('o-pm-ben', fmt(benef));
+    sitCard.className = 'ri neg'; benCard.className = 'ri neg';
+  }
+  var falten = Math.max(0, Math.ceil(pmU) - uv);
+  document.getElementById('pm-chip').innerHTML = uv > 0
+    ? '<div class="chip">Falten ' + falten + ' unitats per assolir el punt mort</div>' : '';
+  document.getElementById('res-pm').classList.add('on');
+});
+
+// 5. CRONÒMETRE
+var cronoSeg = 0, cronoTimer = null, cronoOn = false;
+function cronoPerSeg() {
+  var p = parseFloat(document.getElementById('cr-p').value) || 1;
+  var s = parseFloat(document.getElementById('cr-s').value) || 0;
+  return (p * s) / (1800 * 3600);
+}
+function cronoUpdate() {
+  var h = Math.floor(cronoSeg / 3600);
+  var m = Math.floor((cronoSeg % 3600) / 60);
+  var sc = cronoSeg % 60;
+  setTxt('crono-disp', pad(h) + ':' + pad(m) + ':' + pad(sc));
+  document.getElementById('crono-cost').textContent = fmt(cronoSeg * cronoPerSeg());
+  var obj = (parseFloat(document.getElementById('cr-obj').value) || 60) * 60;
+  var al = document.getElementById('crono-alert');
+  if (cronoSeg > obj) {
+    al.textContent = 'S\'ha superat el temps objectiu de la reunio!';
+    al.style.color = '#f87171';
+  } else { al.textContent = ''; }
+  var s2 = parseFloat(document.getElementById('cr-s').value) || 0;
+  setTxt('crono-permin',  fmt(cronoPerSeg() * 60));
+  setTxt('crono-objcost', fmt(cronoPerSeg() * obj));
+  setTxt('crono-perhora', fmt(s2 / 1800));
+}
+document.getElementById('crono-go').addEventListener('click', function() {
+  if (cronoOn) return;
+  cronoOn = true;
+  cronoTimer = setInterval(function(){ cronoSeg++; cronoUpdate(); }, 1000);
+});
+document.getElementById('crono-stop').addEventListener('click', function() {
+  cronoOn = false; clearInterval(cronoTimer);
+});
+document.getElementById('crono-rst').addEventListener('click', function() {
+  cronoOn = false; clearInterval(cronoTimer);
+  cronoSeg = 0; cronoUpdate();
+  document.getElementById('crono-alert').textContent = '';
+});
+['cr-p','cr-s','cr-obj'].forEach(function(id) {
+  document.getElementById(id).addEventListener('input', cronoUpdate);
+});
+cronoUpdate();
+</script>
+</body>
+</html>
